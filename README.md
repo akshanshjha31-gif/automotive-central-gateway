@@ -63,30 +63,6 @@ isolation. Thread priorities, stack sizes, queue ownership and the
 recovery strategy for each fault are documented in
 [docs/architecture.md](docs/architecture.md).
 
-## Repository layout
-
-```
-├── west.yml                 west manifest (pins Zephyr v4.4.2)
-├── CMakeLists.txt, Kconfig, Kconfig.gateway, prj.conf
-├── boards/                  nucleo_f767zi + native_sim overlays/configs
-├── cmake/gateway.cmake      shared sources + routing-table generation
-├── config/                  routes.yaml (production), examples, invalid examples
-├── include/gw/              public module headers
-├── src/
-│   ├── core/                frame, route, stats, fault, diag protocol (hardware-free)
-│   ├── can/                 Zephyr CAN API layer
-│   ├── routing/             RX queue + routing thread
-│   ├── diagnostics/         request handler, UDP transport
-│   ├── health/              state, recovery, lease supervision
-│   └── app/, main.c         start-up sequence
-├── tests/
-│   ├── unit/core            Ztest unit tests
-│   ├── integration/         Ztest with fake CAN controllers / NSOS sockets
-│   └── e2e/                 pytest against the running native_sim firmware
-├── tools/                   configuration_validator.py, diagnostic_client.py, test_automation.py
-├── docs/                    requirements, architecture, protocol, tests, limitations …
-└── .github/workflows/ci.yml
-```
 
 ## Quick start
 
