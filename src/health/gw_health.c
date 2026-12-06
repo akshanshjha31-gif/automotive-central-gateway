@@ -23,7 +23,6 @@ LOG_MODULE_REGISTER(gw_health, CONFIG_GW_LOG_LEVEL);
 static atomic_t sys_state = ATOMIC_INIT(GW_SYS_INIT);
 static atomic_t safe_latched;
 static atomic_t init_done;
-static atomic_t eth_state = ATOMIC_INIT(GW_ETH_NOT_PRESENT);
 
 static void health_work_fn(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(health_work, health_work_fn);
@@ -36,16 +35,15 @@ static K_WORK_DELAYABLE_DEFINE(health_work, health_work_fn);
 
 static const char *const state_names[] = {"INIT", "RUNNING", "DEGRADED", "SAFE"};
 
-static enum gw_eth_state sample_eth(void)
+/* Current Ethernet state, computed live (no side effects). */
+static enum gw_eth_state eth_now(void)
 {
 #if defined(CONFIG_GW_DIAG_UDP)
 	struct net_if *iface = net_if_get_default();
 
 	if (iface == NULL || !net_if_is_up(iface)) {
-		(void)gw_fault_set_active(GW_FAULT_ETH_LINK_DOWN, 0);
 		return GW_ETH_DOWN;
 	}
-	(void)gw_fault_clear_active(GW_FAULT_ETH_LINK_DOWN);
 	return gw_diag_udp_ready() ? GW_ETH_UP : GW_ETH_NOT_READY;
 #else
 	return GW_ETH_NOT_PRESENT;
@@ -76,7 +74,13 @@ void gw_health_poll(void)
 		(void)gw_fault_clear_active(GW_FAULT_CAN_ERROR_PASSIVE);
 	}
 
-	atomic_set(&eth_state, sample_eth());
+	if (eth_now() == GW_ETH_DOWN) {
+		if (gw_fault_set_active(GW_FAULT_ETH_LINK_DOWN, 0)) {
+			LOG_WRN("Ethernet interface down");
+		}
+	} else if (gw_fault_clear_active(GW_FAULT_ETH_LINK_DOWN)) {
+		LOG_INF("Ethernet interface up");
+	}
 
 	gw_diag_lease_check(k_uptime_get_32());
 
@@ -127,5 +131,5 @@ enum gw_sys_state gw_health_state(void)
 
 enum gw_eth_state gw_health_eth_state(void)
 {
-	return (enum gw_eth_state)atomic_get(&eth_state);
+	return eth_now();
 }
