@@ -1,0 +1,47 @@
+/*
+ * Nucleo-F767ZI: two gateway CAN channels + on-board Ethernet (LAN8742A).
+ *
+ * gw-can0 = CAN1  PD0 (RX) / PD1 (TX)   -- board default pins
+ * gw-can1 = CAN2  PB12 (RX) / PB6 (TX)
+ *
+ * CAN2 TX cannot use PB13: PB13 is ETH_TXD1 (RMII) on this board.
+ * CAN2 is a bxCAN "slave": it has no filter banks of its own and shares
+ * those of CAN1 (master-can-reg points at CAN1).
+ * Both channels need external transceivers (e.g. SN65HVD230, 3.3 V).
+ *
+ * NOTE: Zephyr v4.4.2 does not describe CAN2 in stm32f765/767 .dtsi files
+ * (only stm32f745.dtsi has it), although the STM32F767 has CAN2. The node
+ * below copies the stm32f745.dtsi definition (address, IRQs 63..66, APB1
+ * clock bit 26). It compiles; it has NOT been verified on hardware.
+ */
+
+/ {
+	aliases {
+		gw-can0 = &can1;
+		gw-can1 = &can2;
+	};
+};
+
+&can1 {
+	bus-speed = <500000>;
+	status = "okay";
+};
+
+&{/soc} {
+	can2: can@40006800 {
+		compatible = "st,stm32-bxcan";
+		reg = <0x40006800 0x400>;
+		interrupts = <63 0>, <64 0>, <65 0>, <66 0>;
+		interrupt-names = "TX", "RX0", "RX1", "SCE";
+		clocks = <&rcc STM32_CLOCK(APB1, 26)>;
+		status = "disabled";
+	};
+};
+
+&can2 {
+	pinctrl-0 = <&can2_rx_pb12 &can2_tx_pb6>;
+	pinctrl-names = "default";
+	master-can-reg = <0x40006400>;
+	bus-speed = <500000>;
+	status = "okay";
+};

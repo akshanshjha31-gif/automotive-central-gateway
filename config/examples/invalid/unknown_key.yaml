@@ -1,0 +1,4 @@
+# INVALID: misspelled key "destination" is rejected, not silently ignored
+version: 1
+routes:
+  - {name: typo, src: can0, id: 0x100, destination: [can1]}

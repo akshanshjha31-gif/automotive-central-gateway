@@ -1,0 +1,4 @@
+# INVALID: 0x800 does not fit an 11-bit identifier (set ext: true for 29-bit)
+version: 1
+routes:
+  - {name: too_big, src: can0, id: 0x800, dst: [can1]}

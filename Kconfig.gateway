@@ -1,0 +1,115 @@
+# Application configuration for the Automotive Central Gateway.
+# Shared by the firmware application and the Ztest suites.
+
+menu "Central gateway"
+
+config GW_MAX_ROUTES
+	int "Maximum number of routing rules"
+	range 1 255
+	default 64
+	help
+	  Upper bound on the routing table size. Routing lookup is a
+	  first-match linear scan, so this also bounds the worst-case lookup
+	  time per frame.
+
+config GW_RX_QUEUE_LEN
+	int "Central CAN receive queue capacity (frames)"
+	range 4 1024
+	default 64
+	help
+	  Frames received from all CAN channels are placed in this queue by
+	  the CAN driver receive callback (ISR context, never blocks). When
+	  full, the frame is dropped and counted (STAT_RXQ_DROP, fault
+	  RX_QUEUE_OVERFLOW).
+
+config GW_CAN_TX_QUEUE_LEN
+	int "Per-channel CAN transmit queue capacity (frames)"
+	range 2 512
+	default 32
+
+config GW_STREAM_QUEUE_LEN
+	int "CAN-to-Ethernet stream queue capacity (frames)"
+	range 2 512
+	default 32
+
+config GW_CAN_TX_TIMEOUT_MS
+	int "Time to wait for a free CAN TX mailbox (ms)"
+	range 0 1000
+	default 10
+	help
+	  Bound on how long a CAN TX thread waits inside can_send() for the
+	  controller to accept a frame. On expiry the frame is dropped and
+	  counted as a TX timeout.
+
+config GW_ROUTER_THREAD_PRIO
+	int "Routing thread priority"
+	default 5
+
+config GW_ROUTER_STACK_SIZE
+	int "Routing thread stack size"
+	default 1536
+
+config GW_CAN_TX_THREAD_PRIO
+	int "CAN TX thread priority"
+	default 4
+
+config GW_CAN_TX_STACK_SIZE
+	int "CAN TX thread stack size"
+	default 1024
+
+config GW_DIAG_SUB_LEASE_MS
+	int "Stream subscription lease (ms)"
+	range 1000 600000
+	default 10000
+	help
+	  A stream subscriber must renew its subscription within this period.
+	  An expired subscription is removed and fault DIAG_LEASE_TIMEOUT is
+	  recorded, so the gateway never streams indefinitely to a dead client.
+
+config GW_DIAG_SIM_INJECT
+	bool "TEST ONLY: diagnostic request that injects a frame as if received on CAN"
+	depends on ARCH_POSIX
+	help
+	  Adds request type SIM_INJECT_CAN (0x70). Only available on POSIX
+	  (native_sim) builds; it cannot be enabled on hardware targets.
+
+config GW_DIAG_UDP
+	bool "UDP transport for diagnostics and the CAN-to-Ethernet stream"
+	depends on NETWORKING && NET_SOCKETS
+	default y
+
+if GW_DIAG_UDP
+
+config GW_DIAG_UDP_PORT
+	int "Diagnostic server UDP port"
+	range 1 65535
+	default 47000
+
+config GW_DIAG_THREAD_PRIO
+	int "Diagnostic server thread priority"
+	default 8
+
+config GW_DIAG_STACK_SIZE
+	int "Diagnostic server thread stack size"
+	default 2048
+
+config GW_STREAM_THREAD_PRIO
+	int "Ethernet stream thread priority"
+	default 7
+
+config GW_STREAM_STACK_SIZE
+	int "Ethernet stream thread stack size"
+	default 1536
+
+endif # GW_DIAG_UDP
+
+config GW_HEALTH_PERIOD_MS
+	int "Health monitor sampling period (ms)"
+	range 100 10000
+	default 1000
+
+module = GW
+module-str = gateway
+source "subsys/logging/Kconfig.template.log_config"
+
+endmenu

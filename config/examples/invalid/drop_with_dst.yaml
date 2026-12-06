@@ -1,0 +1,4 @@
+# INVALID: contradictory rule - drop action with destinations
+version: 1
+routes:
+  - {name: contradictory, src: can0, id: 0x100, action: drop, dst: [can1]}

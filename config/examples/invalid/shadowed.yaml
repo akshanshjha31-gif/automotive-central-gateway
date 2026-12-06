@@ -1,0 +1,5 @@
+# INVALID: the second rule can never match (fully covered by the first)
+version: 1
+routes:
+  - {name: all_0x1xx, src: can0, id: 0x100, mask: 0x700, frame_type: any, dst: [eth]}
+  - {name: only_0x123, src: can0, id: 0x123, dst: [can1]}

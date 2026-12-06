@@ -1,0 +1,17 @@
+# West manifest: pins the Zephyr release this project is built and tested against.
+manifest:
+  self:
+    path: automotive-central-gateway
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.4.2
+      import:
+        # Only the modules this project needs: keeps checkout and CI fast.
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_stm32

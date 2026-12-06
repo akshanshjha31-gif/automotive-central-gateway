@@ -1,0 +1,57 @@
+# Routing policy compiled into the firmware.
+#
+# Interfaces: can0 = powertrain CAN, can1 = body CAN, eth = diagnostic tester (UDP)
+# Semantics : first matching rule wins; a frame matching no rule is dropped
+#             and counted as "route_unmatched".
+# Rule keys : name, src, id, mask (default: exact match), ext (default false),
+#             frame_type (data|rtr|any, default data), action (forward|drop,
+#             default forward), dst (list), len (n or [min, max], default [0, 8])
+# Validate  : python3 tools/configuration_validator.py validate config/routes.yaml
+version: 1
+routes:
+  - name: engine_status
+    src: can0
+    id: 0x100
+    len: 8
+    dst: [can1, eth]
+
+  - name: vehicle_speed
+    src: can0
+    id: 0x101
+    len: [2, 8]
+    dst: [can1, eth]
+
+  # Block the powertrain diagnostic ID range from leaving the powertrain bus
+  - name: block_powertrain_diag
+    src: can0
+    id: 0x7E0
+    mask: 0x7F0
+    frame_type: any
+    action: drop
+
+  # 29-bit identifiers 0x18FEF100..0x18FEF1FF (low byte = sender address)
+  - name: ext_status_group
+    src: can0
+    id: 0x18FEF100
+    mask: 0x1FFFFF00
+    ext: true
+    dst: [eth]
+
+  - name: door_status
+    src: can1
+    id: 0x200
+    len: [1, 8]
+    dst: [eth]
+
+  - name: body_to_powertrain_request
+    src: can1
+    id: 0x210
+    len: [1, 4]
+    dst: [can0]
+
+  # Ethernet -> CAN: the tester may only send 0x300..0x30F, only to the body bus
+  - name: tester_to_body
+    src: eth
+    id: 0x300
+    mask: 0x7F0
+    dst: [can1]

@@ -1,0 +1,4 @@
+# INVALID: a frame may not be forwarded back to the interface it came from
+version: 1
+routes:
+  - {name: echo, src: can1, id: 0x200, dst: [can1, eth]}

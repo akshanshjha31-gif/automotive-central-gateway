@@ -1,0 +1,18 @@
+/*
+ * native_sim: two emulated CAN controllers (zephyr,can-loopback in normal
+ * mode, i.e. transmitted frames complete successfully and are not looped
+ * back). Received traffic is injected with the test-only SIM_INJECT_CAN
+ * diagnostic request.
+ */
+
+/ {
+	aliases {
+		gw-can0 = &can_loopback0;
+		gw-can1 = &gw_can_loopback1;
+	};
+
+	gw_can_loopback1: can_loopback1 {
+		compatible = "zephyr,can-loopback";
+		status = "okay";
+	};
+};

@@ -1,0 +1,20 @@
+# Minimal valid example: one bidirectional pair with distinct identifiers,
+# one explicit drop rule and an Ethernet monitoring copy.
+version: 1
+routes:
+  - name: a_to_b
+    src: can0
+    id: 0x120
+    dst: [can1, eth]
+
+  - name: b_to_a
+    src: can1
+    id: 0x220
+    dst: [can0]
+
+  - name: drop_can1_debug
+    src: can1
+    id: 0x700
+    mask: 0x700
+    frame_type: any
+    action: drop
