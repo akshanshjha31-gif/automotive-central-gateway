@@ -7,9 +7,6 @@ other CAN bus and/or to an Ethernet diagnostic tester. It also exposes
 status, statistics and fault information over a small UDP diagnostic
 protocol.
 
-> **Project status:** implemented and verified in simulation
-> (`native_sim`) with 154 automated tests. The firmware **builds** for
-> Nucleo-F767ZI but has **not yet been run on hardware**. See
 > [limitations](docs/limitations.md) and the
 > [verification report](docs/verification_report.md).
 
