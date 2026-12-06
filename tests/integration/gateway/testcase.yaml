@@ -1,0 +1,12 @@
+common:
+  tags:
+    - gateway
+    - integration
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+  integration_platforms:
+    - native_sim/native/64
+  timeout: 120
+tests:
+  gateway.integration.can_routing: {}

@@ -1,0 +1,19 @@
+/* Two FFF-based fake CAN controllers: tests capture RX callbacks to inject
+ * frames through the real driver-callback path and observe can_send().
+ */
+/ {
+	aliases {
+		gw-can0 = &fake_can0;
+		gw-can1 = &fake_can1;
+	};
+
+	fake_can0: fake_can0 {
+		compatible = "zephyr,fake-can";
+		status = "okay";
+	};
+
+	fake_can1: fake_can1 {
+		compatible = "zephyr,fake-can";
+		status = "okay";
+	};
+};

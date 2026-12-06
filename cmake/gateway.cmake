@@ -16,6 +16,7 @@ set(GW_CORE_SOURCES
 
 # Runtime modules (Zephyr kernel + CAN driver API; no sockets).
 set(GW_RUNTIME_SOURCES
+  ${GW_ROOT}/src/app/gw_app.c
   ${GW_ROOT}/src/can/gw_can.c
   ${GW_ROOT}/src/routing/gw_router.c
   ${GW_ROOT}/src/diagnostics/gw_diag_handler.c
