@@ -28,10 +28,9 @@ static void health_work_fn(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(health_work, health_work_fn);
 
 /* Faults that make the gateway DEGRADED while active. */
-#define DEGRADING_FAULTS                                                                   \
-	(BIT(GW_FAULT_CAN_INIT) | BIT(GW_FAULT_CAN_BUS_OFF) |                              \
-	 BIT(GW_FAULT_CAN_ERROR_PASSIVE) | BIT(GW_FAULT_ETH_INIT) |                        \
-	 BIT(GW_FAULT_ETH_LINK_DOWN))
+#define DEGRADING_FAULTS                                                                           \
+	(BIT(GW_FAULT_CAN_INIT) | BIT(GW_FAULT_CAN_BUS_OFF) | BIT(GW_FAULT_CAN_ERROR_PASSIVE) |    \
+	 BIT(GW_FAULT_ETH_INIT) | BIT(GW_FAULT_ETH_LINK_DOWN))
 
 static const char *const state_names[] = {"INIT", "RUNNING", "DEGRADED", "SAFE"};
 

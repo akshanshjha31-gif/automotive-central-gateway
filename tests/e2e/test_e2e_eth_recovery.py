@@ -5,7 +5,6 @@ the port is free. (REQ-ETH-05, REQ-FLT-02)
 """
 
 import socket
-import time
 
 from diagnostic_client import DEFAULT_PORT, GatewayClient
 

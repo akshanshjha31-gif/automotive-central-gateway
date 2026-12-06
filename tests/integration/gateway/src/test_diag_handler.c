@@ -55,7 +55,9 @@ static void assert_nack(size_t n, uint8_t type, enum gw_diag_err err)
 static size_t frame_req(uint8_t type, uint8_t iface, uint32_t id, uint8_t flags, uint8_t len)
 {
 	uint8_t body[16];
-	struct gw_frame f = {.id = id, .len = len, .flags = flags,
+	struct gw_frame f = {.id = id,
+			     .len = len,
+			     .flags = flags,
 			     .data = {0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA7}};
 	size_t n = gw_diag_encode_frame_body(body, sizeof(body), iface, &f);
 
@@ -250,8 +252,8 @@ ZTEST(diag_handler, test_can_send_queue_full)
 	 * the first frame goes straight to the blocked TX thread.
 	 */
 	for (int i = 0; i < CONFIG_GW_CAN_TX_QUEUE_LEN + 1; i++) {
-		assert_resp(frame_req(GW_DIAG_CAN_SEND, GW_IF_CAN1, 0x300, 0, 1),
-			    GW_DIAG_CAN_SEND, 0);
+		assert_resp(frame_req(GW_DIAG_CAN_SEND, GW_IF_CAN1, 0x300, 0, 1), GW_DIAG_CAN_SEND,
+			    0);
 	}
 	assert_nack(frame_req(GW_DIAG_CAN_SEND, GW_IF_CAN1, 0x300, 0, 1), GW_DIAG_CAN_SEND,
 		    GW_DIAG_E_QUEUE_FULL);

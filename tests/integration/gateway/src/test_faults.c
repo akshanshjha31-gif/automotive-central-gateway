@@ -187,10 +187,20 @@ ZTEST(faults, test_error_passive_degraded_but_forwarding)
 ZTEST(faults, test_invalid_table_refused)
 {
 	static const struct gw_route_rule loop[] = {
-		{.name = "a", .id = 0x100, .mask = 0x7FF, .src_if = GW_IF_CAN0,
-		 .action = GW_ROUTE_FORWARD, .dst_mask = GW_IF_BIT(GW_IF_CAN1), .max_len = 8},
-		{.name = "b", .id = 0x100, .mask = 0x7FF, .src_if = GW_IF_CAN1,
-		 .action = GW_ROUTE_FORWARD, .dst_mask = GW_IF_BIT(GW_IF_CAN0), .max_len = 8},
+		{.name = "a",
+		 .id = 0x100,
+		 .mask = 0x7FF,
+		 .src_if = GW_IF_CAN0,
+		 .action = GW_ROUTE_FORWARD,
+		 .dst_mask = GW_IF_BIT(GW_IF_CAN1),
+		 .max_len = 8},
+		{.name = "b",
+		 .id = 0x100,
+		 .mask = 0x7FF,
+		 .src_if = GW_IF_CAN1,
+		 .action = GW_ROUTE_FORWARD,
+		 .dst_mask = GW_IF_BIT(GW_IF_CAN0),
+		 .max_len = 8},
 	};
 	static const struct gw_route_table bad = {.rules = loop, .count = 2};
 

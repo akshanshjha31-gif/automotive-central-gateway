@@ -74,8 +74,7 @@ void gw_stats_peak(enum gw_stat s, uint32_t value)
 	for (;;) {
 		atomic_val_t cur = atomic_get(&stats[s]);
 
-		if ((uint32_t)cur >= value ||
-		    atomic_cas(&stats[s], cur, (atomic_val_t)value)) {
+		if ((uint32_t)cur >= value || atomic_cas(&stats[s], cur, (atomic_val_t)value)) {
 			return;
 		}
 	}
@@ -109,5 +108,5 @@ uint32_t gw_stats_route_hits(int rule_index)
 const char *gw_stat_name(enum gw_stat s)
 {
 	return ((unsigned int)s < GW_STAT_COUNT && stat_names[s] != NULL) ? stat_names[s]
-									 : "unknown";
+									  : "unknown";
 }

@@ -60,8 +60,7 @@ static int fake_add_rx_filter(const struct device *dev, can_rx_callback_t cb, vo
 	return slot;
 }
 
-static void fake_set_state_cb(const struct device *dev, can_state_change_callback_t cb,
-			      void *data)
+static void fake_set_state_cb(const struct device *dev, can_state_change_callback_t cb, void *data)
 {
 	int i = dev_index(dev);
 
@@ -81,8 +80,8 @@ static int fake_get_state(const struct device *dev, enum can_state *state,
 	return 0;
 }
 
-static int fake_send(const struct device *dev, const struct can_frame *frame,
-		     k_timeout_t timeout, can_tx_callback_t cb, void *data)
+static int fake_send(const struct device *dev, const struct can_frame *frame, k_timeout_t timeout,
+		     can_tx_callback_t cb, void *data)
 {
 	ARG_UNUSED(timeout);
 

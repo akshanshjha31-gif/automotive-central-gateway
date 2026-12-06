@@ -23,7 +23,7 @@ extern "C" {
 
 /* Channel states. Values are part of the diagnostic protocol. */
 enum gw_can_ch_state {
-	GW_CH_DOWN = 0,          /**< not initialised / init failed */
+	GW_CH_DOWN = 0, /**< not initialised / init failed */
 	GW_CH_ERROR_ACTIVE = 1,
 	GW_CH_ERROR_WARNING = 2,
 	GW_CH_ERROR_PASSIVE = 3,

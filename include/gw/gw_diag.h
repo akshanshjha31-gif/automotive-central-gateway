@@ -20,7 +20,7 @@ extern "C" {
 struct gw_diag_peer {
 	uint8_t family; /**< 0 = invalid/none, 4 = IPv4 */
 	uint8_t addr[4];
-	uint16_t port;  /**< host byte order */
+	uint16_t port; /**< host byte order */
 };
 
 /**
@@ -29,8 +29,8 @@ struct gw_diag_peer {
  *
  * @return response length in @p resp (0 = send nothing).
  */
-size_t gw_diag_handle(const uint8_t *req, size_t n, const struct gw_diag_peer *peer,
-		      uint8_t *resp, size_t cap);
+size_t gw_diag_handle(const uint8_t *req, size_t n, const struct gw_diag_peer *peer, uint8_t *resp,
+		      size_t cap);
 
 /* ---- Stream subscription (CAN -> Ethernet forwarding) ---- */
 

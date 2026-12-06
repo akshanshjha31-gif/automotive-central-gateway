@@ -17,8 +17,11 @@ DEFAULT_EXE = ROOT / "build" / "e2e" / "zephyr" / "zephyr.exe"
 
 
 def pytest_addoption(parser):
-    parser.addoption("--gateway-exe", default=os.environ.get("GW_SIM_EXE", str(DEFAULT_EXE)),
-                     help="native_sim zephyr.exe built with tests/e2e/e2e.conf")
+    parser.addoption(
+        "--gateway-exe",
+        default=os.environ.get("GW_SIM_EXE", str(DEFAULT_EXE)),
+        help="native_sim zephyr.exe built with tests/e2e/e2e.conf",
+    )
     parser.addoption("--gateway-log", default=None, help="file to store the firmware log")
 
 

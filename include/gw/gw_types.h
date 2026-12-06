@@ -32,12 +32,12 @@ enum gw_if {
 #define GW_IF_IS_CAN(i) ((unsigned int)(i) < GW_CAN_CHANNEL_COUNT)
 
 /** Frame flags (subset of classic CAN supported by the gateway). */
-#define GW_FRAME_EXT 0x01U /**< 29-bit identifier */
-#define GW_FRAME_RTR 0x02U /**< Remote transmission request */
+#define GW_FRAME_EXT         0x01U /**< 29-bit identifier */
+#define GW_FRAME_RTR         0x02U /**< Remote transmission request */
 #define GW_FRAME_FLAGS_VALID (GW_FRAME_EXT | GW_FRAME_RTR)
 
-#define GW_STD_ID_MAX 0x7FFU
-#define GW_EXT_ID_MAX 0x1FFFFFFFU
+#define GW_STD_ID_MAX  0x7FFU
+#define GW_EXT_ID_MAX  0x1FFFFFFFU
 #define GW_CAN_MAX_LEN 8U
 
 /**

@@ -10,8 +10,17 @@ import time
 
 import pytest
 
-from diagnostic_client import (CAN_SEND, GET_STATUS, NACK, PING, GatewayClient, NackError,
-                               ResponseTimeout, decode, encode)
+from diagnostic_client import (
+    CAN_SEND,
+    GET_STATUS,
+    NACK,
+    PING,
+    GatewayClient,
+    NackError,
+    ResponseTimeout,
+    decode,
+    encode,
+)
 
 PAYLOAD8 = bytes(range(0x10, 0x18))
 
@@ -65,9 +74,9 @@ def test_extended_id_stream(gw):
 # E2E-05
 def test_unknown_and_blocked_ids_not_forwarded(gw):
     gw.subscribe()
-    gw.sim_inject("can0", 0x555, PAYLOAD8)   # no rule
-    gw.sim_inject("can0", 0x7E3, PAYLOAD8)   # drop rule
-    gw.sim_inject("can1", 0x100, PAYLOAD8)   # wrong source bus
+    gw.sim_inject("can0", 0x555, PAYLOAD8)  # no rule
+    gw.sim_inject("can0", 0x7E3, PAYLOAD8)  # drop rule
+    gw.sim_inject("can1", 0x100, PAYLOAD8)  # wrong source bus
     assert gw.next_stream_frame(0.5) is None
     st = gw.stats()
     assert st["route_unmatched"] == 2
@@ -77,8 +86,8 @@ def test_unknown_and_blocked_ids_not_forwarded(gw):
 
 # E2E-06
 def test_invalid_can_frame_counted(gw):
-    gw.sim_inject("can0", 0x900, b"\x00")                 # 0x900 > 11-bit
-    gw.sim_inject("can0", 0x100, PAYLOAD8, flags=0x04)    # unsupported flag -> treated as CAN FD
+    gw.sim_inject("can0", 0x900, b"\x00")  # 0x900 > 11-bit
+    gw.sim_inject("can0", 0x100, PAYLOAD8, flags=0x04)  # unsupported flag -> treated as CAN FD
     time.sleep(0.1)
     assert gw.stats()["frame_invalid"] == 2
     assert gw.faults()["INVALID_FRAME"] == 2
@@ -86,12 +95,12 @@ def test_invalid_can_frame_counted(gw):
 
 # E2E-07
 def test_eth_to_can_policy(gw):
-    gw.can_send("can1", 0x305, b"\xAA\xBB")
+    gw.can_send("can1", 0x305, b"\xaa\xbb")
     with pytest.raises(NackError) as e:
-        gw.can_send("can0", 0x305, b"\xAA")
+        gw.can_send("can0", 0x305, b"\xaa")
     assert e.value.code == 0x05  # ROUTE_DENIED
     with pytest.raises(NackError) as e:
-        gw.can_send("can1", 0x400, b"\xAA")
+        gw.can_send("can1", 0x400, b"\xaa")
     assert e.value.code == 0x05
     time.sleep(0.1)
     st = gw.stats()
@@ -100,18 +109,21 @@ def test_eth_to_can_policy(gw):
 
 
 # E2E-08: malformed datagrams
-@pytest.mark.parametrize("name, datagram, expect_err", [
-    ("bad_magic", encode(PING, 1, magic=0x1234), None),
-    ("too_short", b"\x47\x57\x01", None),
-    ("empty", b"", None),
-    ("bad_version", encode(PING, 2, version=9), 0x01),
-    ("len_field_too_big", encode(PING, 3, b"", declared_len=4), 0x02),
-    ("len_field_too_small", encode(CAN_SEND, 4, b"\x00" * 9, declared_len=8), 0x02),
-    ("oversized", encode(PING, 5, b"\x00" * 600), 0x02),
-    ("unknown_type", encode(0x5A, 6), 0x03),
-    ("payload_on_ping", encode(PING, 7, b"\x01"), 0x04),
-    ("short_can_send", encode(CAN_SEND, 8, b"\x01\x00"), 0x04),
-])
+@pytest.mark.parametrize(
+    "name, datagram, expect_err",
+    [
+        ("bad_magic", encode(PING, 1, magic=0x1234), None),
+        ("too_short", b"\x47\x57\x01", None),
+        ("empty", b"", None),
+        ("bad_version", encode(PING, 2, version=9), 0x01),
+        ("len_field_too_big", encode(PING, 3, b"", declared_len=4), 0x02),
+        ("len_field_too_small", encode(CAN_SEND, 4, b"\x00" * 9, declared_len=8), 0x02),
+        ("oversized", encode(PING, 5, b"\x00" * 600), 0x02),
+        ("unknown_type", encode(0x5A, 6), 0x03),
+        ("payload_on_ping", encode(PING, 7, b"\x01"), 0x04),
+        ("short_can_send", encode(CAN_SEND, 8, b"\x01\x00"), 0x04),
+    ],
+)
 def test_malformed_datagrams(gw, name, datagram, expect_err):
     before = gw.stats()["diag_invalid"]
     resp = raw_exchange(gw, datagram)
@@ -126,7 +138,7 @@ def test_malformed_datagrams(gw, name, datagram, expect_err):
 
 # E2E-09
 def test_repeated_requests(gw):
-    for i in range(500):
+    for _i in range(500):
         gw.status()
     st = gw.stats()
     assert st["diag_rx"] >= 501 and st["diag_invalid"] == 0

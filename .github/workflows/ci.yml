@@ -1,0 +1,113 @@
+# Continuous integration. No physical hardware is involved: firmware is
+# compiled for nucleo_f767zi, tests run on native_sim and on the host.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  ZEPHYR_SDK_VERSION: "1.0.1"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    name: Format, lint, configuration
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install tools
+        run: pip install -r tools/requirements.txt -r tools/requirements-dev.txt
+      - name: clang-format (Zephyr style)
+        run: git ls-files '*.c' '*.h' | xargs clang-format --dry-run --Werror
+      - name: ruff
+        run: |
+          ruff check tools tests
+          ruff format --check tools tests
+      - name: Routing configuration
+        run: python3 tools/test_automation.py config
+      - name: Host tool tests
+        run: python3 tools/test_automation.py tools
+
+  firmware:
+    name: Build and test (native_sim + nucleo_f767zi)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: gw-ws/automotive-central-gateway
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gw-ws/automotive-central-gateway
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Host packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build gperf
+
+      - name: Cache west modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            gw-ws/zephyr
+            gw-ws/modules
+          key: west-${{ hashFiles('gw-ws/automotive-central-gateway/west.yml') }}
+
+      - name: West workspace
+        working-directory: gw-ws
+        run: |
+          pip install west
+          [ -d .west ] || west init -l automotive-central-gateway
+          west update --narrow -o=--depth=1
+          pip install -r zephyr/scripts/requirements-base.txt \
+                      -r zephyr/scripts/requirements-build-test.txt \
+                      -r zephyr/scripts/requirements-run-test.txt \
+                      -r automotive-central-gateway/tools/requirements.txt
+
+      - name: Cache Zephyr SDK
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/zephyr-sdk-${{ env.ZEPHYR_SDK_VERSION }}
+          key: zephyr-sdk-${{ env.ZEPHYR_SDK_VERSION }}-arm
+
+      - name: Install Zephyr SDK (minimal + arm-zephyr-eabi)
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        working-directory: /home/runner
+        run: |
+          V=${ZEPHYR_SDK_VERSION}
+          BASE=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$V
+          wget -q $BASE/zephyr-sdk-${V}_linux-x86_64_minimal.tar.xz \
+                  $BASE/toolchain_gnu_linux-x86_64_arm-zephyr-eabi.tar.xz $BASE/sha256.sum
+          sha256sum -c sha256.sum --ignore-missing
+          tar xf zephyr-sdk-${V}_linux-x86_64_minimal.tar.xz
+          mkdir -p zephyr-sdk-$V/gnu
+          tar xf toolchain_gnu_linux-x86_64_arm-zephyr-eabi.tar.xz -C zephyr-sdk-$V/gnu
+
+      - name: Register Zephyr SDK
+        run: ~/zephyr-sdk-${ZEPHYR_SDK_VERSION}/setup.sh -c
+
+      - name: Ztest suites (Twister, native_sim)
+        run: python3 tools/test_automation.py ztest
+
+      - name: End-to-end tests (native_sim over UDP)
+        run: python3 tools/test_automation.py e2e
+
+      - name: Firmware build (nucleo_f767zi)
+        run: python3 tools/test_automation.py build
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            gw-ws/automotive-central-gateway/build/test-results/**/*.xml
+            gw-ws/automotive-central-gateway/build/test-results/*.log
+          if-no-files-found: warn

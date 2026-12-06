@@ -44,24 +44,27 @@ static const enum gw_stat txq_peak_stat[GW_CAN_CHANNEL_COUNT] = {
 
 static bool channel_operational(enum gw_can_ch_state st)
 {
-	return st == GW_CH_ERROR_ACTIVE || st == GW_CH_ERROR_WARNING ||
-	       st == GW_CH_ERROR_PASSIVE;
+	return st == GW_CH_ERROR_ACTIVE || st == GW_CH_ERROR_WARNING || st == GW_CH_ERROR_PASSIVE;
 }
 
 static enum gw_can_ch_state map_state(enum can_state st)
 {
 	switch (st) {
-	case CAN_STATE_ERROR_ACTIVE: return GW_CH_ERROR_ACTIVE;
-	case CAN_STATE_ERROR_WARNING: return GW_CH_ERROR_WARNING;
-	case CAN_STATE_ERROR_PASSIVE: return GW_CH_ERROR_PASSIVE;
-	case CAN_STATE_BUS_OFF: return GW_CH_BUS_OFF;
-	case CAN_STATE_STOPPED: return GW_CH_STOPPED;
+	case CAN_STATE_ERROR_ACTIVE:
+		return GW_CH_ERROR_ACTIVE;
+	case CAN_STATE_ERROR_WARNING:
+		return GW_CH_ERROR_WARNING;
+	case CAN_STATE_ERROR_PASSIVE:
+		return GW_CH_ERROR_PASSIVE;
+	case CAN_STATE_BUS_OFF:
+		return GW_CH_BUS_OFF;
+	case CAN_STATE_STOPPED:
+		return GW_CH_STOPPED;
 	}
 	return GW_CH_DOWN;
 }
 
-enum gw_status gw_can_from_zephyr(const struct can_frame *in, unsigned int ch,
-				  struct gw_frame *out)
+enum gw_status gw_can_from_zephyr(const struct can_frame *in, unsigned int ch, struct gw_frame *out)
 {
 	uint8_t len;
 
@@ -181,8 +184,8 @@ static void tx_thread(void *p1, void *p2, void *p3)
 		}
 
 		gw_can_to_zephyr(&f, &zf);
-		ret = can_send(c->dev, &zf, K_MSEC(CONFIG_GW_CAN_TX_TIMEOUT_MS),
-			       tx_done_callback, (void *)(uintptr_t)ch);
+		ret = can_send(c->dev, &zf, K_MSEC(CONFIG_GW_CAN_TX_TIMEOUT_MS), tx_done_callback,
+			       (void *)(uintptr_t)ch);
 		if (ret == -EAGAIN) {
 			gw_stats_inc(GW_STAT_CH(GW_STAT_CAN0_TX_TIMEOUT, ch));
 			gw_fault_report(GW_FAULT_CAN_TX_TIMEOUT, ch);
@@ -276,8 +279,9 @@ static int channel_init(unsigned int ch)
 	}
 	atomic_set(&c->state, GW_CH_ERROR_ACTIVE);
 
-	k_thread_create(&c->thread, gw_can_tx_stacks[ch], K_THREAD_STACK_SIZEOF(gw_can_tx_stacks[ch]),
-			tx_thread, arg, NULL, NULL, CONFIG_GW_CAN_TX_THREAD_PRIO, 0, K_NO_WAIT);
+	k_thread_create(&c->thread, gw_can_tx_stacks[ch],
+			K_THREAD_STACK_SIZEOF(gw_can_tx_stacks[ch]), tx_thread, arg, NULL, NULL,
+			CONFIG_GW_CAN_TX_THREAD_PRIO, 0, K_NO_WAIT);
 	k_thread_name_set(&c->thread, ch == 0U ? "gw_can_tx0" : "gw_can_tx1");
 
 	LOG_INF("can%u: %s started", ch, c->dev->name);

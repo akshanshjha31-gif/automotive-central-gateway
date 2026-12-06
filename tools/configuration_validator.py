@@ -98,9 +98,7 @@ def parse_rule(index: int, raw) -> Rule:
     ident = _int(raw["id"], f"{where}: id")
     mask = _int(raw.get("mask", id_max), f"{where}: mask")
     if ident > id_max or mask > id_max:
-        raise ConfigError(
-            f"{where}: id/mask exceed the {'29' if ext else '11'}-bit range (max {id_max:#x})"
-        )
+        raise ConfigError(f"{where}: id/mask exceed the {'29' if ext else '11'}-bit range (max {id_max:#x})")
     if ident & ~mask:
         raise ConfigError(f"{where}: id {ident:#x} has bits outside mask {mask:#x}")
 
@@ -215,9 +213,7 @@ def load(path: Path, max_routes: int = DEFAULT_MAX_ROUTES) -> list[Rule]:
         for i in range(j):
             a = rules[i]
             if _covers(a, b):
-                raise ConfigError(
-                    f"route[{j}] '{b.name}' is unreachable: shadowed by route[{i}] '{a.name}'"
-                )
+                raise ConfigError(f"route[{j}] '{b.name}' is unreachable: shadowed by route[{i}] '{a.name}'")
             if _loop(a, b):
                 raise ConfigError(
                     f"route[{j}] '{b.name}' and route[{i}] '{a.name}' forward overlapping "
@@ -246,9 +242,14 @@ def generate(rules: list[Rule], symbol: str, source: Path) -> str:
         f"static const struct gw_route_rule {symbol}_rules[] = {{",
     ]
     for i, r in enumerate(rules):
-        dst = " | ".join(
-            f"GW_IF_BIT(GW_IF_{rev_if[b].upper()})" for b in range(len(INTERFACES)) if r.dst_mask & (1 << b)
-        ) or "0"
+        dst = (
+            " | ".join(
+                f"GW_IF_BIT(GW_IF_{rev_if[b].upper()})"
+                for b in range(len(INTERFACES))
+                if r.dst_mask & (1 << b)
+            )
+            or "0"
+        )
         lines += [
             f"\t[{i}] = {{",
             f"\t\t.name = {_c_name(r.name)},",

@@ -46,7 +46,7 @@ enum gw_fault {
  *    cleared on recovery (e.g. bus-off, link down, invalid config).
  */
 struct gw_fault_record {
-	uint16_t code;      /**< enum gw_fault */
+	uint16_t code; /**< enum gw_fault */
 	uint16_t reserved;
 	uint32_t detail;    /**< code-specific, e.g. channel or error number */
 	uint32_t uptime_ms; /**< k_uptime_get_32() at the time of the fault */

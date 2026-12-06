@@ -58,7 +58,7 @@ enum gw_stat {
 };
 
 /* Per-channel stat helpers: channel c in 0..GW_CAN_CHANNEL_COUNT-1 */
-#define GW_STAT_CAN_STRIDE (GW_STAT_CAN1_RX - GW_STAT_CAN0_RX)
+#define GW_STAT_CAN_STRIDE   (GW_STAT_CAN1_RX - GW_STAT_CAN0_RX)
 #define GW_STAT_CH(base0, c) ((enum gw_stat)((base0) + (c) * GW_STAT_CAN_STRIDE))
 
 void gw_stats_inc(enum gw_stat s);

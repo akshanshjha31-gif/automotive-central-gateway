@@ -20,7 +20,7 @@ enum gw_sys_state {
 	GW_SYS_RUNNING = 1,  /**< all configured functions operational */
 	GW_SYS_DEGRADED = 2, /**< forwarding active, some channel/link faulty */
 	GW_SYS_SAFE = 3,     /**< no forwarding (e.g. invalid configuration);
-			       *   diagnostics remain available */
+			      *   diagnostics remain available */
 };
 
 enum gw_eth_state {

@@ -22,12 +22,22 @@ DEFINE_FFF_GLOBALS;
 
 /* Shadowed rule: second rule can never match */
 static const struct gw_route_rule bad_rules[] = {
-	{.name = "all", .id = 0x100, .mask = 0x700, .src_if = GW_IF_CAN0,
-	 .frame_type = GW_MATCH_ANY, .action = GW_ROUTE_FORWARD,
-	 .dst_mask = GW_IF_BIT(GW_IF_ETH), .max_len = 8},
-	{.name = "dead", .id = 0x123, .mask = 0x7FF, .src_if = GW_IF_CAN0,
-	 .frame_type = GW_MATCH_DATA, .action = GW_ROUTE_FORWARD,
-	 .dst_mask = GW_IF_BIT(GW_IF_CAN1), .max_len = 8},
+	{.name = "all",
+	 .id = 0x100,
+	 .mask = 0x700,
+	 .src_if = GW_IF_CAN0,
+	 .frame_type = GW_MATCH_ANY,
+	 .action = GW_ROUTE_FORWARD,
+	 .dst_mask = GW_IF_BIT(GW_IF_ETH),
+	 .max_len = 8},
+	{.name = "dead",
+	 .id = 0x123,
+	 .mask = 0x7FF,
+	 .src_if = GW_IF_CAN0,
+	 .frame_type = GW_MATCH_DATA,
+	 .action = GW_ROUTE_FORWARD,
+	 .dst_mask = GW_IF_BIT(GW_IF_CAN1),
+	 .max_len = 8},
 };
 static const struct gw_route_table bad_table = {.rules = bad_rules, .count = 2};
 

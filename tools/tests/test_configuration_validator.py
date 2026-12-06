@@ -40,8 +40,10 @@ def test_invalid_examples_exist():
 @pytest.mark.parametrize(
     "routes, fragment",
     [
-        ("- {name: a, src: can0, id: 0x100, dst: [can1]}\n"
-         "- {name: a, src: can0, id: 0x101, dst: [can1]}", "duplicate name"),
+        (
+            "- {name: a, src: can0, id: 0x100, dst: [can1]}\n- {name: a, src: can0, id: 0x101, dst: [can1]}",
+            "duplicate name",
+        ),
         ("- {name: a, src: can9, id: 0x100, dst: [can1]}", "src must be"),
         ("- {name: a, src: can0, id: 0x100, dst: [can7]}", "unknown destination"),
         ("- {name: a, src: can0, id: 0x100, dst: [can1, can1]}", "listed twice"),
@@ -56,8 +58,10 @@ def test_invalid_examples_exist():
         ("- {name: 1bad, src: can0, id: 0x1, dst: [can1]}", "name must match"),
         ("- {src: can0, id: 0x1, dst: [can1]}", "missing required key 'name'"),
         ("- {name: a, src: can0, id: 0x18FEF100, dst: [eth]}", "11-bit"),
-        ("- {name: a, src: eth, id: 0x300, dst: [can1]}\n"
-         "- {name: b, src: can1, id: 0x300, dst: [eth]}", "opposite directions"),
+        (
+            "- {name: a, src: eth, id: 0x300, dst: [can1]}\n- {name: b, src: can1, id: 0x300, dst: [eth]}",
+            "opposite directions",
+        ),
     ],
 )
 def test_rule_errors(tmp_path, routes, fragment):
@@ -70,8 +74,7 @@ def test_top_level_errors(tmp_path):
     for text, frag in [
         ("version: 2\nroutes: [{name: a, src: can0, id: 1, dst: [can1]}]", "version must be 1"),
         ("version: 1\nroutes: []", "non-empty"),
-        ("version: 1\nroutes: [{name: a, src: can0, id: 1, dst: [can1]}]\nextra: 1",
-         "unknown top-level"),
+        ("version: 1\nroutes: [{name: a, src: can0, id: 1, dst: [can1]}]\nextra: 1", "unknown top-level"),
         ("[1, 2]", "mapping"),
         ("version: 1\nroutes: [", "YAML syntax"),
     ]:
@@ -98,7 +101,8 @@ def test_generate_c(tmp_path):
     out = tmp_path / "gen.c"
     rc = subprocess.run(
         [sys.executable, str(TOOL), "generate", str(VALID[0]), "-o", str(out), "--symbol", "my_tbl"],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     assert rc.returncode == 0, rc.stderr
     c = out.read_text()
@@ -111,7 +115,8 @@ def test_generate_c(tmp_path):
 def test_generate_fails_on_invalid(tmp_path):
     rc = subprocess.run(
         [sys.executable, str(TOOL), "generate", str(INVALID[0]), "-o", str(tmp_path / "x.c")],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     assert rc.returncode == 1
     assert not (tmp_path / "x.c").exists()
@@ -120,5 +125,7 @@ def test_generate_fails_on_invalid(tmp_path):
 def test_cli_validate_exit_codes():
     ok = subprocess.run([sys.executable, str(TOOL), "validate", *map(str, VALID)])
     bad = subprocess.run([sys.executable, str(TOOL), "validate", str(INVALID[0])], capture_output=True)
-    missing = subprocess.run([sys.executable, str(TOOL), "validate", "/nonexistent.yaml"], capture_output=True)
+    missing = subprocess.run(
+        [sys.executable, str(TOOL), "validate", "/nonexistent.yaml"], capture_output=True
+    )
     assert (ok.returncode, bad.returncode, missing.returncode) == (0, 1, 2)

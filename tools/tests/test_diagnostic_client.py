@@ -17,7 +17,7 @@ def c_enum(header: str, enum: str, prefix: str) -> list[str]:
     text = (ROOT / "include" / "gw" / header).read_text()
     body = re.search(r"enum %s \{(.*?)\};" % enum, text, re.S).group(1)
     names = re.findall(r"^\s*(%s\w+)" % prefix, body, re.M)
-    return [n[len(prefix):].lower() for n in names if not n.endswith("_COUNT")]
+    return [n[len(prefix) :].lower() for n in names if not n.endswith("_COUNT")]
 
 
 def test_stat_names_match_firmware():
@@ -41,19 +41,22 @@ def test_encode_decode_roundtrip():
     assert dc.decode(d) == (dc.PING, 0x1234, b"\x01\x02")
 
 
-@pytest.mark.parametrize("bad", [
-    b"\x47\x57",
-    dc.encode(dc.PING, 1, magic=0),
-    dc.encode(dc.PING, 1, version=2),
-    dc.encode(dc.PING, 1, b"\x00", declared_len=2),
-])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        b"\x47\x57",
+        dc.encode(dc.PING, 1, magic=0),
+        dc.encode(dc.PING, 1, version=2),
+        dc.encode(dc.PING, 1, b"\x00", declared_len=2),
+    ],
+)
 def test_decode_rejects(bad):
     with pytest.raises(dc.ProtocolError):
         dc.decode(bad)
 
 
 def test_frame_body_layout():
-    b = dc.frame_body(1, 0x18FEF1AB, b"\xAA\xBB", ext=True)
+    b = dc.frame_body(1, 0x18FEF1AB, b"\xaa\xbb", ext=True)
     assert b == bytes([1, 0x01, 2, 0, 0x18, 0xFE, 0xF1, 0xAB, 0xAA, 0xBB])
 
 

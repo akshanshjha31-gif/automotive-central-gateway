@@ -1,0 +1,3 @@
+# Formatting / lint tools used locally and in CI (pinned)
+clang-format==19.1.7
+ruff==0.16.9

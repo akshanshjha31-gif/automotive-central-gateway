@@ -32,8 +32,7 @@ enum gw_diag_err gw_diag_parse(const uint8_t *buf, size_t n, struct gw_diag_hdr 
 	return GW_DIAG_E_OK;
 }
 
-size_t gw_diag_write_hdr(uint8_t *buf, size_t cap, uint8_t type, uint16_t seq,
-			 uint16_t payload_len)
+size_t gw_diag_write_hdr(uint8_t *buf, size_t cap, uint8_t type, uint16_t seq, uint16_t payload_len)
 {
 	if (cap < GW_DIAG_HDR_LEN) {
 		return 0;
@@ -80,8 +79,7 @@ enum gw_diag_err gw_diag_decode_frame_body(const uint8_t *p, size_t n, uint8_t *
 	return GW_DIAG_E_OK;
 }
 
-size_t gw_diag_encode_frame_body(uint8_t *p, size_t cap, uint8_t iface,
-				 const struct gw_frame *f)
+size_t gw_diag_encode_frame_body(uint8_t *p, size_t cap, uint8_t iface, const struct gw_frame *f)
 {
 	size_t need;
 
@@ -109,8 +107,8 @@ size_t gw_diag_encode_stream(uint8_t *buf, size_t cap, uint16_t seq, uint32_t ts
 	if (cap < GW_DIAG_HDR_LEN + 4U) {
 		return 0;
 	}
-	body = gw_diag_encode_frame_body(&buf[GW_DIAG_HDR_LEN + 4U],
-					 cap - GW_DIAG_HDR_LEN - 4U, f->src_if, f);
+	body = gw_diag_encode_frame_body(&buf[GW_DIAG_HDR_LEN + 4U], cap - GW_DIAG_HDR_LEN - 4U,
+					 f->src_if, f);
 	if (body == 0U) {
 		return 0;
 	}

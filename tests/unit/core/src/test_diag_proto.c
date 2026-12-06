@@ -7,8 +7,7 @@
 #include <zephyr/ztest.h>
 #include <gw/gw_diag_proto.h>
 
-static size_t make_req(uint8_t *buf, uint8_t type, uint16_t seq, const uint8_t *pl,
-		       uint16_t len)
+static size_t make_req(uint8_t *buf, uint8_t type, uint16_t seq, const uint8_t *pl, uint16_t len)
 {
 	size_t n = gw_diag_write_hdr(buf, GW_DIAG_MAX_PACKET, type, seq, len);
 
@@ -94,8 +93,7 @@ ZTEST(gw_diag_proto, test_nack_encoding)
 {
 	uint8_t buf[16];
 
-	zassert_equal(gw_diag_encode_nack(buf, sizeof(buf), 9, 0x33, GW_DIAG_E_UNKNOWN_TYPE),
-		      10);
+	zassert_equal(gw_diag_encode_nack(buf, sizeof(buf), 9, 0x33, GW_DIAG_E_UNKNOWN_TYPE), 10);
 	zassert_equal(buf[3], GW_DIAG_NACK);
 	zassert_equal(buf[8], 0x33);
 	zassert_equal(buf[9], GW_DIAG_E_UNKNOWN_TYPE);
@@ -104,8 +102,11 @@ ZTEST(gw_diag_proto, test_nack_encoding)
 
 ZTEST(gw_diag_proto, test_frame_body_roundtrip)
 {
-	struct gw_frame in = {.id = 0x18FEF1AB, .len = 5, .flags = GW_FRAME_EXT,
-			      .src_if = GW_IF_CAN1, .data = {1, 2, 3, 4, 5}};
+	struct gw_frame in = {.id = 0x18FEF1AB,
+			      .len = 5,
+			      .flags = GW_FRAME_EXT,
+			      .src_if = GW_IF_CAN1,
+			      .data = {1, 2, 3, 4, 5}};
 	struct gw_frame out;
 	uint8_t buf[16];
 	uint8_t iface;
@@ -147,8 +148,8 @@ ZTEST(gw_diag_proto, test_frame_body_rejects_bad_payloads)
 
 ZTEST(gw_diag_proto, test_stream_encoding)
 {
-	struct gw_frame f = {.id = 0x100, .len = 8, .src_if = GW_IF_CAN0,
-			     .data = {1, 2, 3, 4, 5, 6, 7, 8}};
+	struct gw_frame f = {
+		.id = 0x100, .len = 8, .src_if = GW_IF_CAN0, .data = {1, 2, 3, 4, 5, 6, 7, 8}};
 	uint8_t buf[32];
 	struct gw_diag_hdr h;
 	const uint8_t *p;

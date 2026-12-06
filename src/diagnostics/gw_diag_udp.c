@@ -160,7 +160,8 @@ static void stream_thread_fn(void *p1, void *p2, void *p3)
 			s = zsock_socket(NET_AF_INET, NET_SOCK_DGRAM, NET_IPPROTO_UDP);
 			if (s < 0) {
 				gw_stats_inc(GW_STAT_ETH_STREAM_DROP);
-				k_msleep(BACKOFF_MIN_MS); /* bounded retry; queue keeps filling/dropping */
+				k_msleep(BACKOFF_MIN_MS); /* bounded retry; queue keeps
+							     filling/dropping */
 				continue;
 			}
 		}
@@ -170,9 +171,8 @@ static void stream_thread_fn(void *p1, void *p2, void *p3)
 		len = gw_diag_encode_stream(stream_buf, sizeof(stream_buf), seq++,
 					    k_uptime_get_32(), &f);
 		sockaddr_from_peer(&peer, &to);
-		if (len > 0U &&
-		    zsock_sendto(s, stream_buf, len, 0, (struct net_sockaddr *)&to, sizeof(to)) ==
-			    (ssize_t)len) {
+		if (len > 0U && zsock_sendto(s, stream_buf, len, 0, (struct net_sockaddr *)&to,
+					     sizeof(to)) == (ssize_t)len) {
 			gw_stats_inc(GW_STAT_ETH_STREAM_TX);
 		} else {
 			gw_stats_inc(GW_STAT_ETH_STREAM_DROP);

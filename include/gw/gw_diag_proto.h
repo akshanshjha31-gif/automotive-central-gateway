@@ -44,7 +44,7 @@ enum gw_diag_type {
 	GW_DIAG_SUBSCRIBE = 0x10,
 	GW_DIAG_UNSUBSCRIBE = 0x11,
 	GW_DIAG_CAN_SEND = 0x20,
-	GW_DIAG_STREAM_FRAME = 0x40, /* unsolicited, gateway -> subscriber */
+	GW_DIAG_STREAM_FRAME = 0x40,   /* unsolicited, gateway -> subscriber */
 	GW_DIAG_SIM_INJECT_CAN = 0x70, /* native_sim test builds only */
 	GW_DIAG_NACK = 0x7F,
 };
@@ -99,8 +99,7 @@ enum gw_diag_err gw_diag_decode_frame_body(const uint8_t *p, size_t n, uint8_t *
 					   struct gw_frame *out);
 
 /** Encode a frame body (same layout). @return bytes written or 0. */
-size_t gw_diag_encode_frame_body(uint8_t *p, size_t cap, uint8_t iface,
-				 const struct gw_frame *f);
+size_t gw_diag_encode_frame_body(uint8_t *p, size_t cap, uint8_t iface, const struct gw_frame *f);
 
 /**
  * Encode a complete STREAM_FRAME packet:

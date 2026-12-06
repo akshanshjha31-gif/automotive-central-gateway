@@ -45,8 +45,14 @@ IFACE_NAMES = {v: k for k, v in IFACES.items()}
 FLAG_EXT, FLAG_RTR = 0x01, 0x02
 
 ERRORS = {
-    0x01: "BAD_VERSION", 0x02: "BAD_LENGTH", 0x03: "UNKNOWN_TYPE", 0x04: "BAD_PAYLOAD",
-    0x05: "ROUTE_DENIED", 0x06: "BUSY", 0x07: "QUEUE_FULL", 0x08: "NOT_READY",
+    0x01: "BAD_VERSION",
+    0x02: "BAD_LENGTH",
+    0x03: "UNKNOWN_TYPE",
+    0x04: "BAD_PAYLOAD",
+    0x05: "ROUTE_DENIED",
+    0x06: "BUSY",
+    0x07: "QUEUE_FULL",
+    0x08: "NOT_READY",
     0x09: "INVALID_FRAME",
 }
 SYS_STATES = ["INIT", "RUNNING", "DEGRADED", "SAFE"]
@@ -55,19 +61,53 @@ ETH_STATES = ["NOT_PRESENT", "NOT_READY", "DOWN", "UP"]
 
 # Must match enum gw_stat in include/gw/gw_stats.h (checked by a test)
 STAT_NAMES = [
-    "can0_rx", "can0_tx_ok", "can0_tx_err", "can0_tx_timeout", "can0_txq_drop",
-    "can1_rx", "can1_tx_ok", "can1_tx_err", "can1_tx_timeout", "can1_txq_drop",
-    "rxq_drop", "frame_invalid", "route_forwarded", "route_dropped_by_rule",
-    "route_unmatched", "eth_stream_tx", "eth_stream_drop", "eth_no_subscriber",
-    "diag_rx", "diag_tx", "diag_invalid", "diag_nack", "eth_can_send_ok",
-    "eth_can_send_denied", "rxq_peak", "can0_txq_peak", "can1_txq_peak", "streamq_peak",
+    "can0_rx",
+    "can0_tx_ok",
+    "can0_tx_err",
+    "can0_tx_timeout",
+    "can0_txq_drop",
+    "can1_rx",
+    "can1_tx_ok",
+    "can1_tx_err",
+    "can1_tx_timeout",
+    "can1_txq_drop",
+    "rxq_drop",
+    "frame_invalid",
+    "route_forwarded",
+    "route_dropped_by_rule",
+    "route_unmatched",
+    "eth_stream_tx",
+    "eth_stream_drop",
+    "eth_no_subscriber",
+    "diag_rx",
+    "diag_tx",
+    "diag_invalid",
+    "diag_nack",
+    "eth_can_send_ok",
+    "eth_can_send_denied",
+    "rxq_peak",
+    "can0_txq_peak",
+    "can1_txq_peak",
+    "streamq_peak",
 ]
 # Must match enum gw_fault in include/gw/gw_fault.h (checked by a test)
 FAULT_NAMES = [
-    "NONE", "CFG_INVALID", "CAN_INIT", "CAN_BUS_OFF", "CAN_ERROR_PASSIVE", "CAN_TX_ERROR",
-    "CAN_TX_TIMEOUT", "RX_QUEUE_OVERFLOW", "TX_QUEUE_OVERFLOW", "STREAM_QUEUE_OVERFLOW",
-    "INVALID_FRAME", "INVALID_DIAG_PACKET", "ETH_INIT", "ETH_LINK_DOWN",
-    "DIAG_LEASE_TIMEOUT", "INTERNAL",
+    "NONE",
+    "CFG_INVALID",
+    "CAN_INIT",
+    "CAN_BUS_OFF",
+    "CAN_ERROR_PASSIVE",
+    "CAN_TX_ERROR",
+    "CAN_TX_TIMEOUT",
+    "RX_QUEUE_OVERFLOW",
+    "TX_QUEUE_OVERFLOW",
+    "STREAM_QUEUE_OVERFLOW",
+    "INVALID_FRAME",
+    "INVALID_DIAG_PACKET",
+    "ETH_INIT",
+    "ETH_LINK_DOWN",
+    "DIAG_LEASE_TIMEOUT",
+    "INTERNAL",
 ]
 
 
@@ -100,8 +140,15 @@ class StreamFrame:
     data: bytes
 
 
-def encode(msg_type: int, seq: int, payload: bytes = b"", *, version: int = VERSION,
-           magic: int = MAGIC, declared_len: int | None = None) -> bytes:
+def encode(
+    msg_type: int,
+    seq: int,
+    payload: bytes = b"",
+    *,
+    version: int = VERSION,
+    magic: int = MAGIC,
+    declared_len: int | None = None,
+) -> bytes:
     """Build a datagram. Overrides allow constructing invalid packets for tests."""
     length = len(payload) if declared_len is None else declared_len
     return HDR.pack(magic, version, msg_type, seq & 0xFFFF, length) + payload
@@ -116,11 +163,12 @@ def decode(datagram: bytes) -> tuple[int, int, bytes]:
         raise ProtocolError(f"bad magic/version {magic:#06x}/{version}")
     if length != len(datagram) - HDR.size:
         raise ProtocolError(f"length field {length} != payload {len(datagram) - HDR.size}")
-    return msg_type, seq, datagram[HDR.size:]
+    return msg_type, seq, datagram[HDR.size :]
 
 
-def frame_body(iface: int, can_id: int, data: bytes, ext: bool = False, rtr: bool = False,
-               flags: int | None = None) -> bytes:
+def frame_body(
+    iface: int, can_id: int, data: bytes, ext: bool = False, rtr: bool = False, flags: int | None = None
+) -> bytes:
     if flags is None:
         flags = (FLAG_EXT if ext else 0) | (FLAG_RTR if rtr else 0)
     return struct.pack(">BBBBI", iface, flags, len(data), 0, can_id) + bytes(data)
@@ -133,15 +181,17 @@ def parse_stream(payload: bytes) -> StreamFrame:
     data = payload[12:]
     if len(data) != length:
         raise ProtocolError("stream data length mismatch")
-    return StreamFrame(ts, IFACE_NAMES.get(iface, str(iface)), can_id,
-                       bool(flags & FLAG_EXT), bool(flags & FLAG_RTR), data)
+    return StreamFrame(
+        ts, IFACE_NAMES.get(iface, str(iface)), can_id, bool(flags & FLAG_EXT), bool(flags & FLAG_RTR), data
+    )
 
 
 class GatewayClient:
     """Request/response client. Not thread-safe; one socket per instance."""
 
-    def __init__(self, host: str = "127.0.0.1", port: int = DEFAULT_PORT,
-                 timeout: float = 0.5, retries: int = 2):
+    def __init__(
+        self, host: str = "127.0.0.1", port: int = DEFAULT_PORT, timeout: float = 0.5, retries: int = 2
+    ):
         self.addr = (host, port)
         self.timeout = timeout
         self.retries = retries
@@ -217,8 +267,9 @@ class GatewayClient:
 
     def status(self) -> dict:
         p = self.request(GET_STATUS)
-        (sys_s, c0, c1, eth, active, total, last_code, _r, last_detail, last_up, up, sub,
-         routes, _r2) = struct.unpack(">BBBBIIHHIIIBBH", p)
+        (sys_s, c0, c1, eth, active, total, last_code, _r, last_detail, last_up, up, sub, routes, _r2) = (
+            struct.unpack(">BBBBIIHHIIIBBH", p)
+        )
         return {
             "system_state": SYS_STATES[sys_s] if sys_s < len(SYS_STATES) else sys_s,
             "can0": CH_STATES[c0] if c0 < len(CH_STATES) else c0,
@@ -226,8 +277,11 @@ class GatewayClient:
             "ethernet": ETH_STATES[eth] if eth < len(ETH_STATES) else eth,
             "active_faults": [FAULT_NAMES[i] for i in range(len(FAULT_NAMES)) if active & (1 << i)],
             "fault_total": total,
-            "last_fault": {"code": FAULT_NAMES[last_code] if last_code < len(FAULT_NAMES) else last_code,
-                           "detail": last_detail, "uptime_ms": last_up},
+            "last_fault": {
+                "code": FAULT_NAMES[last_code] if last_code < len(FAULT_NAMES) else last_code,
+                "detail": last_detail,
+                "uptime_ms": last_up,
+            },
             "uptime_ms": up,
             "stream_subscribed": bool(sub),
             "route_count": routes,
@@ -243,8 +297,11 @@ class GatewayClient:
         p = self.request(GET_FAULTS)
         n = p[0]
         values = struct.unpack_from(f">{n}I", p, 4)
-        return {(FAULT_NAMES[i] if i < len(FAULT_NAMES) else f"fault_{i}"): v
-                for i, v in enumerate(values) if i > 0}
+        return {
+            (FAULT_NAMES[i] if i < len(FAULT_NAMES) else f"fault_{i}"): v
+            for i, v in enumerate(values)
+            if i > 0
+        }
 
     def route_stats(self) -> list[int]:
         hits: list[int] = []
@@ -269,8 +326,15 @@ class GatewayClient:
     def can_send(self, iface: str, can_id: int, data: bytes, ext: bool = False, rtr: bool = False) -> None:
         self.request(CAN_SEND, frame_body(IFACES[iface], can_id, data, ext, rtr), retries=0)
 
-    def sim_inject(self, iface: str, can_id: int, data: bytes, ext: bool = False, rtr: bool = False,
-                   flags: int | None = None) -> None:
+    def sim_inject(
+        self,
+        iface: str,
+        can_id: int,
+        data: bytes,
+        ext: bool = False,
+        rtr: bool = False,
+        flags: int | None = None,
+    ) -> None:
         """native_sim test builds only: inject as if received on a CAN channel."""
         self.request(SIM_INJECT_CAN, frame_body(IFACES[iface], can_id, data, ext, rtr, flags), retries=0)
 
@@ -302,8 +366,10 @@ def _cmd_monitor(gw: GatewayClient, duration: float) -> int:
             if f:
                 count += 1
                 kind = "R" if f.rtr else "D"
-                print(f"{f.timestamp_ms:>10} {f.iface:<5} {f.id:>8X}{'x' if f.ext else ' '} "
-                      f"{kind} [{len(f.data)}] {f.data.hex(' ')}")
+                print(
+                    f"{f.timestamp_ms:>10} {f.iface:<5} {f.id:>8X}{'x' if f.ext else ' '} "
+                    f"{kind} [{len(f.data)}] {f.data.hex(' ')}"
+                )
     finally:
         gw.unsubscribe()
     print(f"# {count} frames in {duration:.1f} s", file=sys.stderr)

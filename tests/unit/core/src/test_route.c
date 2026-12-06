@@ -8,12 +8,17 @@
 #include <zephyr/sys/util.h>
 #include <gw/gw_route.h>
 
-#define FWD(_src, _id, _mask, _dst)                                                        \
-	{                                                                                  \
-		.name = #_src "_" #_id, .id = (_id), .mask = (_mask), .src_if = (_src),    \
-		.ext = 0, .frame_type = GW_MATCH_DATA, .action = GW_ROUTE_FORWARD,         \
-		.dst_mask = (_dst), .min_len = 0, .max_len = 8                             \
-	}
+#define FWD(_src, _id, _mask, _dst)                                                                \
+	{.name = #_src "_" #_id,                                                                   \
+	 .id = (_id),                                                                              \
+	 .mask = (_mask),                                                                          \
+	 .src_if = (_src),                                                                         \
+	 .ext = 0,                                                                                 \
+	 .frame_type = GW_MATCH_DATA,                                                              \
+	 .action = GW_ROUTE_FORWARD,                                                               \
+	 .dst_mask = (_dst),                                                                       \
+	 .min_len = 0,                                                                             \
+	 .max_len = 8}
 
 #define TABLE(arr) ((struct gw_route_table){.rules = (arr), .count = ARRAY_SIZE(arr)})
 
@@ -22,8 +27,7 @@ static struct gw_frame frame(uint8_t src, uint32_t id, uint8_t len, uint8_t flag
 	return (struct gw_frame){.id = id, .len = len, .flags = flags, .src_if = src};
 }
 
-static enum gw_status validate(const struct gw_route_rule *rules, size_t n, int *bad,
-			       int *other)
+static enum gw_status validate(const struct gw_route_rule *rules, size_t n, int *bad, int *other)
 {
 	struct gw_route_table t = {.rules = rules, .count = n};
 
@@ -148,7 +152,7 @@ ZTEST(gw_route, test_ext_ranges)
 ZTEST(gw_route, test_shadowed_rule_detected)
 {
 	static const struct gw_route_rule r[] = {
-		FWD(GW_IF_CAN0, 0x100, 0x700, GW_IF_BIT(GW_IF_ETH)), /* 0x100..0x1FF */
+		FWD(GW_IF_CAN0, 0x100, 0x700, GW_IF_BIT(GW_IF_ETH)),  /* 0x100..0x1FF */
 		FWD(GW_IF_CAN0, 0x123, 0x7FF, GW_IF_BIT(GW_IF_CAN1)), /* inside -> dead */
 	};
 	int bad, other;
@@ -218,20 +222,45 @@ ZTEST(gw_route, test_eth_can_loop_detected)
 
 static const struct gw_route_rule lookup_rules[] = {
 	/* 0: exact std id, len 8 only */
-	{.name = "exact", .id = 0x100, .mask = 0x7FF, .src_if = GW_IF_CAN0,
-	 .frame_type = GW_MATCH_DATA, .action = GW_ROUTE_FORWARD,
-	 .dst_mask = GW_IF_BIT(GW_IF_CAN1), .min_len = 8, .max_len = 8},
+	{.name = "exact",
+	 .id = 0x100,
+	 .mask = 0x7FF,
+	 .src_if = GW_IF_CAN0,
+	 .frame_type = GW_MATCH_DATA,
+	 .action = GW_ROUTE_FORWARD,
+	 .dst_mask = GW_IF_BIT(GW_IF_CAN1),
+	 .min_len = 8,
+	 .max_len = 8},
 	/* 1: drop range 0x7E0..0x7EF any type */
-	{.name = "drop", .id = 0x7E0, .mask = 0x7F0, .src_if = GW_IF_CAN0,
-	 .frame_type = GW_MATCH_ANY, .action = GW_ROUTE_DROP, .min_len = 0, .max_len = 8},
+	{.name = "drop",
+	 .id = 0x7E0,
+	 .mask = 0x7F0,
+	 .src_if = GW_IF_CAN0,
+	 .frame_type = GW_MATCH_ANY,
+	 .action = GW_ROUTE_DROP,
+	 .min_len = 0,
+	 .max_len = 8},
 	/* 2: ext range */
-	{.name = "ext", .id = 0x18FEF100, .mask = 0x1FFFFF00, .src_if = GW_IF_CAN0, .ext = 1,
-	 .frame_type = GW_MATCH_DATA, .action = GW_ROUTE_FORWARD,
-	 .dst_mask = GW_IF_BIT(GW_IF_ETH), .min_len = 0, .max_len = 8},
+	{.name = "ext",
+	 .id = 0x18FEF100,
+	 .mask = 0x1FFFFF00,
+	 .src_if = GW_IF_CAN0,
+	 .ext = 1,
+	 .frame_type = GW_MATCH_DATA,
+	 .action = GW_ROUTE_FORWARD,
+	 .dst_mask = GW_IF_BIT(GW_IF_ETH),
+	 .min_len = 0,
+	 .max_len = 8},
 	/* 3: RTR only on can1 */
-	{.name = "rtr", .id = 0x200, .mask = 0x7FF, .src_if = GW_IF_CAN1,
-	 .frame_type = GW_MATCH_RTR, .action = GW_ROUTE_FORWARD,
-	 .dst_mask = GW_IF_BIT(GW_IF_CAN0), .min_len = 0, .max_len = 8},
+	{.name = "rtr",
+	 .id = 0x200,
+	 .mask = 0x7FF,
+	 .src_if = GW_IF_CAN1,
+	 .frame_type = GW_MATCH_RTR,
+	 .action = GW_ROUTE_FORWARD,
+	 .dst_mask = GW_IF_BIT(GW_IF_CAN0),
+	 .min_len = 0,
+	 .max_len = 8},
 };
 static const struct gw_route_table lookup_table = TABLE(lookup_rules);
 

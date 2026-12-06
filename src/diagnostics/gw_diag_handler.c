@@ -274,8 +274,8 @@ static void invalid_packet(enum gw_diag_err e)
 	gw_fault_report(GW_FAULT_INVALID_DIAG_PACKET, e);
 }
 
-size_t gw_diag_handle(const uint8_t *req, size_t n, const struct gw_diag_peer *peer,
-		      uint8_t *resp, size_t cap)
+size_t gw_diag_handle(const uint8_t *req, size_t n, const struct gw_diag_peer *peer, uint8_t *resp,
+		      size_t cap)
 {
 	struct gw_diag_hdr h = {0};
 	const uint8_t *pl = NULL;

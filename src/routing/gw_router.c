@@ -30,8 +30,8 @@ enum gw_status gw_router_init(const struct gw_route_table *t)
 	enum gw_status st = gw_route_table_validate(t, &bad, &other);
 
 	if (st != GW_OK) {
-		LOG_ERR("routing table invalid: %s (rule %d, conflicts with %d)",
-			gw_status_str(st), bad, other);
+		LOG_ERR("routing table invalid: %s (rule %d, conflicts with %d)", gw_status_str(st),
+			bad, other);
 		(void)gw_fault_set_active(GW_FAULT_CFG_INVALID,
 					  ((uint32_t)st << 16) | ((uint32_t)bad & 0xFFFFU));
 		atomic_clear(&ready);

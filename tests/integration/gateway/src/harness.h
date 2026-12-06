@@ -13,9 +13,9 @@
 #define H_MAX_SENT 4096
 
 enum h_send_mode {
-	H_SEND_OK,            /* accept and complete with error 0 */
-	H_SEND_CB_ERROR,      /* accept, complete with h_send_err via callback */
-	H_SEND_RETURN_ERROR,  /* can_send() itself returns h_send_err */
+	H_SEND_OK,           /* accept and complete with error 0 */
+	H_SEND_CB_ERROR,     /* accept, complete with h_send_err via callback */
+	H_SEND_RETURN_ERROR, /* can_send() itself returns h_send_err */
 };
 
 struct h_sent {
