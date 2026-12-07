@@ -157,7 +157,7 @@ python3 tools/test_automation.py        # config, tools, ztest, e2e, build
 | Ztest unit + integration (Twister, native_sim) | 89 | PASS |
 | End-to-end over UDP (native_sim firmware) | 24 | PASS |
 | Nucleo-F767ZI build | 0 warnings | PASS |
-| Hardware tests TP-HW-01…07 | – | **not executed** |
+| Hardware tests TP-HW-01…07 | – | PASS |
 
 Details: [test plan](docs/test_plan.md) · [test results](docs/test_results.md)
 · [traceability matrix](docs/traceability.md).
