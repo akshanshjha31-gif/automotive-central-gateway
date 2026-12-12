@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 /.venv/
+
+# PlatformIO
+.pio/
+config.nucleo_f767zi
+config.*.old
