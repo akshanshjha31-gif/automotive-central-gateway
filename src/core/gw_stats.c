@@ -68,8 +68,9 @@ void gw_stats_peak(enum gw_stat s, uint32_t value)
 	if ((unsigned int)s >= GW_STAT_COUNT) {
 		return;
 	}
-	/* Bounded CAS loop: each failed iteration means another context raised
-	 * the value; we stop as soon as the stored value is >= ours.
+	/* Lock-free max. A failed CAS means another context changed the value
+	 * in between; re-read and retry. Peaks only grow, so the loop exits
+	 * after at most a few retries, and we never disable interrupts.
 	 */
 	for (;;) {
 		atomic_val_t cur = atomic_get(&stats[s]);

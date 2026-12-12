@@ -48,13 +48,16 @@ size_t gw_diag_write_hdr(uint8_t *buf, size_t cap, uint8_t type, uint16_t seq, u
 size_t gw_diag_encode_nack(uint8_t *buf, size_t cap, uint16_t seq, uint8_t req_type,
 			   enum gw_diag_err err)
 {
-	if (cap < GW_DIAG_HDR_LEN + 2U) {
+	/* NACK payload: u8 rejected request type, u8 error code */
+	const size_t nack_payload_len = 2U;
+
+	if (cap < GW_DIAG_HDR_LEN + nack_payload_len) {
 		return 0;
 	}
-	(void)gw_diag_write_hdr(buf, cap, GW_DIAG_NACK, seq, 2U);
+	(void)gw_diag_write_hdr(buf, cap, GW_DIAG_NACK, seq, nack_payload_len);
 	buf[GW_DIAG_HDR_LEN] = req_type;
 	buf[GW_DIAG_HDR_LEN + 1U] = (uint8_t)err;
-	return GW_DIAG_HDR_LEN + 2U;
+	return GW_DIAG_HDR_LEN + nack_payload_len;
 }
 
 enum gw_diag_err gw_diag_decode_frame_body(const uint8_t *p, size_t n, uint8_t *iface,
@@ -102,17 +105,18 @@ size_t gw_diag_encode_frame_body(uint8_t *p, size_t cap, uint8_t iface, const st
 size_t gw_diag_encode_stream(uint8_t *buf, size_t cap, uint16_t seq, uint32_t ts_ms,
 			     const struct gw_frame *f)
 {
-	size_t body;
+	const size_t body_off = GW_DIAG_HDR_LEN + GW_DIAG_STREAM_TS_LEN;
+	size_t body_len;
 
-	if (cap < GW_DIAG_HDR_LEN + 4U) {
+	if (cap < body_off) {
 		return 0;
 	}
-	body = gw_diag_encode_frame_body(&buf[GW_DIAG_HDR_LEN + 4U], cap - GW_DIAG_HDR_LEN - 4U,
-					 f->src_if, f);
-	if (body == 0U) {
+	body_len = gw_diag_encode_frame_body(&buf[body_off], cap - body_off, f->src_if, f);
+	if (body_len == 0U) {
 		return 0;
 	}
 	sys_put_be32(ts_ms, &buf[GW_DIAG_HDR_LEN]);
-	(void)gw_diag_write_hdr(buf, cap, GW_DIAG_STREAM_FRAME, seq, (uint16_t)(4U + body));
-	return GW_DIAG_HDR_LEN + 4U + body;
+	(void)gw_diag_write_hdr(buf, cap, GW_DIAG_STREAM_FRAME, seq,
+				(uint16_t)(GW_DIAG_STREAM_TS_LEN + body_len));
+	return body_off + body_len;
 }

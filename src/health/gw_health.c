@@ -27,12 +27,19 @@ static atomic_t init_done;
 static void health_work_fn(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(health_work, health_work_fn);
 
-/* Faults that make the gateway DEGRADED while active. */
+/* Faults that make the gateway DEGRADED while active. Event faults (one bad
+ * frame, one queue overflow) are counted but do not change the state.
+ */
 #define DEGRADING_FAULTS                                                                           \
 	(BIT(GW_FAULT_CAN_INIT) | BIT(GW_FAULT_CAN_BUS_OFF) | BIT(GW_FAULT_CAN_ERROR_PASSIVE) |    \
 	 BIT(GW_FAULT_ETH_INIT) | BIT(GW_FAULT_ETH_LINK_DOWN))
 
-static const char *const state_names[] = {"INIT", "RUNNING", "DEGRADED", "SAFE"};
+static const char *const state_names[] = {
+	[GW_SYS_INIT] = "INIT",
+	[GW_SYS_RUNNING] = "RUNNING",
+	[GW_SYS_DEGRADED] = "DEGRADED",
+	[GW_SYS_SAFE] = "SAFE",
+};
 
 /* Current Ethernet state, computed live (no side effects). */
 static enum gw_eth_state eth_now(void)
@@ -49,12 +56,15 @@ static enum gw_eth_state eth_now(void)
 #endif
 }
 
-void gw_health_poll(void)
+/* Clear CAN condition faults once no channel is in that state any more.
+ * They are set from the driver's state callback in gw_can.c; recovery
+ * from bus-off itself is done by the controller (ISO 11898-1: 128 x 11
+ * recessive bits), we only observe it here.
+ */
+static void update_can_faults(void)
 {
 	bool any_bus_off = false;
 	bool any_passive = false;
-	enum gw_sys_state next;
-	enum gw_sys_state prev;
 
 	for (unsigned int ch = 0; ch < GW_CAN_CHANNEL_COUNT; ch++) {
 		enum gw_can_ch_state st = gw_can_channel_state(ch);
@@ -62,17 +72,17 @@ void gw_health_poll(void)
 		any_bus_off |= (st == GW_CH_BUS_OFF);
 		any_passive |= (st == GW_CH_ERROR_PASSIVE);
 	}
-	/* Recovery of condition faults: cleared once no channel is affected.
-	 * Bus-off recovery itself is performed by the controller/driver
-	 * (automatic recovery, ISO 11898-1 128x11 recessive bits).
-	 */
+
 	if (!any_bus_off && gw_fault_clear_active(GW_FAULT_CAN_BUS_OFF)) {
 		LOG_INF("CAN bus-off recovered");
 	}
 	if (!any_passive) {
 		(void)gw_fault_clear_active(GW_FAULT_CAN_ERROR_PASSIVE);
 	}
+}
 
+static void update_eth_fault(void)
+{
 	if (eth_now() == GW_ETH_DOWN) {
 		if (gw_fault_set_active(GW_FAULT_ETH_LINK_DOWN, 0)) {
 			LOG_WRN("Ethernet interface down");
@@ -80,18 +90,35 @@ void gw_health_poll(void)
 	} else if (gw_fault_clear_active(GW_FAULT_ETH_LINK_DOWN)) {
 		LOG_INF("Ethernet interface up");
 	}
+}
 
+/* SAFE is latched and wins over everything; INIT holds until
+ * gw_health_init_done(); after that any degrading fault means DEGRADED.
+ */
+static enum gw_sys_state evaluate_state(void)
+{
+	if (atomic_get(&safe_latched) != 0) {
+		return GW_SYS_SAFE;
+	}
+	if (atomic_get(&init_done) == 0) {
+		return GW_SYS_INIT;
+	}
+	if ((gw_fault_active_mask() & DEGRADING_FAULTS) != 0U) {
+		return GW_SYS_DEGRADED;
+	}
+	return GW_SYS_RUNNING;
+}
+
+void gw_health_poll(void)
+{
+	enum gw_sys_state next;
+	enum gw_sys_state prev;
+
+	update_can_faults();
+	update_eth_fault();
 	gw_diag_lease_check(k_uptime_get_32());
 
-	if (atomic_get(&safe_latched) != 0) {
-		next = GW_SYS_SAFE;
-	} else if (atomic_get(&init_done) == 0) {
-		next = GW_SYS_INIT;
-	} else if ((gw_fault_active_mask() & DEGRADING_FAULTS) != 0U) {
-		next = GW_SYS_DEGRADED;
-	} else {
-		next = GW_SYS_RUNNING;
-	}
+	next = evaluate_state();
 	prev = (enum gw_sys_state)atomic_set(&sys_state, next);
 	if (prev != next) {
 		LOG_INF("system state %s -> %s (active faults 0x%08x)", state_names[prev],

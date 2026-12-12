@@ -52,6 +52,13 @@ struct gw_fault_record {
 	uint32_t uptime_ms; /**< k_uptime_get_32() at the time of the fault */
 };
 
+/**
+ * Pack a fault detail word: upper 16 bits = where (channel / interface /
+ * status code), lower 16 bits = what (errno, status, rule index).
+ * Example: CAN_TX_ERROR on can1 with -EIO gives 0x00010005.
+ */
+#define GW_FAULT_DETAIL(hi, lo) ((((uint32_t)(hi) & 0xFFFFU) << 16) | ((uint32_t)(lo) & 0xFFFFU))
+
 /** Record one occurrence of an EVENT fault. */
 void gw_fault_report(enum gw_fault code, uint32_t detail);
 

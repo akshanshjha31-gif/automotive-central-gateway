@@ -34,6 +34,11 @@ extern "C" {
 /** CAN frame payload (CAN_SEND / SIM_INJECT / STREAM body) fixed part. */
 #define GW_DIAG_FRAME_FIXED_LEN 8U
 
+/** STREAM_FRAME payload starts with a u32 timestamp, then the frame body. */
+#define GW_DIAG_STREAM_TS_LEN 4U
+#define GW_DIAG_STREAM_MAX_LEN                                                                     \
+	(GW_DIAG_HDR_LEN + GW_DIAG_STREAM_TS_LEN + GW_DIAG_FRAME_FIXED_LEN + GW_CAN_MAX_LEN)
+
 enum gw_diag_type {
 	GW_DIAG_PING = 0x01,
 	GW_DIAG_GET_STATUS = 0x02,
